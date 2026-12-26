@@ -7,12 +7,12 @@
   outputs = inputs@{ self, parts, my-nix, ... }: parts.lib.mkFlake { inherit inputs; } ({ lib, ... }:
     with builtins; {
       systems = [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" "x86_64-darwin" ];
-      imports = lib.flatten [
-        (attrValues (inputs.my-nix.flakeModuleGroups.essentials or inputs.my-nix.flakeModules.essentials))
-        inputs.my-nix.flakeModules.rust
-        inputs.my-nix.flakeModules.web
+      imports = with inputs.my-nix.modules; lib.flatten [
+        (attrValues inputs.my-nix.flakeModuleGroups.essentials)
+        rust.default
+        web.solidjs
+        web.playwright
       ];
-      web.solidjs.enable = true;
 
       perSystem = { pkgs, config, lib, ... }:
         let
@@ -52,7 +52,6 @@
           # pinned to what the apps already serve on, and the bundled Playwright
           # Chromium is kept because these suites set no channel.
           web = {
-            skipPlaywrightBrowserDownload = false;
             apps = {
               desktop = { dir = "apps/desktop"; port = 1420; };
               design-system-showcase = { dir = "demos/design-system-showcase"; port = 4321; };

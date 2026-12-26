@@ -12,16 +12,14 @@
         inputs.my-nix.flakeModules.rust
         inputs.my-nix.flakeModules.web
       ];
+      web.solidjs.enable = true;
+
       perSystem = { pkgs, config, lib, ... }:
         let
           # l = builtins // lib // config.extraLib;
-          buildDeps = [
-            # pkgs.pnpm
-          ];
           devDeps = [
             pkgs.cargo-edit
             pkgs.watchexec
-            pkgs.cargo-nextest
           ];
 
           # wd = "$(git rev-parse --show-toplevel)";
@@ -46,7 +44,7 @@
             extension = config.packages.nexo-capture-extension;
           };
           myDevShell.env = env;
-          myDevShell.buildInputs = buildDeps ++ devDeps ++ (attrValues scripts);
+          myDevShell.buildInputs = devDeps ++ (attrValues scripts);
           # The generic JS/TS operations (install, codegen, typecheck, build,
           # dev, ports) come from my-nix's web module. This shell had no Node
           # or pnpm of its own (both were commented out of devDeps), so the
